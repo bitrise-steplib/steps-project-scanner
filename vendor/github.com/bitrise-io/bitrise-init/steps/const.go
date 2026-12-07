@@ -82,7 +82,7 @@ const (
 
 const (
 	DeployToBitriseIoID      = "deploy-to-bitrise-io"
-	DeployToBitriseIoVersion = "2"
+	DeployToBitriseIoVersion = "3"
 )
 
 const (
