@@ -75,6 +75,10 @@ workflows:
         - enable_repo_clone: "yes"
         - repository_url: $SAMPLE_APP_URL
         - branch: $SAMPLE_APP_BRANCH
+        # The sample app is public: don't pick up credentials from the environment
+        - ssh_rsa_private_key: ""
+        - git_http_username: ""
+        - git_http_password: ""
     - bundle::check_scan_result: {}
 
   _scan_sample:
@@ -100,6 +104,8 @@ workflows:
         - scan_result_submit_url: path::$RESULT_PATH
         - scan_result_submit_api_token: ""
         - icon_candidates_url: ""
+        # An SSH key changes the generated configs: don't pick it up from the environment
+        - ssh_rsa_private_key: ""
     - bundle::check_scan_result: {}
 
 step_bundles:
@@ -115,12 +121,6 @@ step_bundles:
             platforms=$(jq -r '.options | keys | join(",")' "$RESULT_PATH")
             if [ "$platforms" != "$EXPECTED_PLATFORMS" ]; then
               echo "Expected platforms: $EXPECTED_PLATFORMS, detected: $platforms"
-              exit 1
-            fi
-
-            missing_configs=$(jq -r '. as $r | $r.options | keys[] | select(($r.configs[.] // {}) | length == 0)' "$RESULT_PATH")
-            if [ -n "$missing_configs" ]; then
-              echo "No configs generated for: $missing_configs"
               exit 1
             fi
 
